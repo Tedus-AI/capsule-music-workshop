@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>音樂盒外觀比對</title>
+  <style>
+    .comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .comparison img{display:block;aspect-ratio:16/9;object-fit:cover;width:100%}
+    figure{margin:0;overflow:hidden}
+    figcaption{padding:10px 12px;font-size:.94rem;font-weight:650}
+    #actual{aspect-ratio:16/9;position:relative;background:#282420}
+    #actual canvas{width:100%;height:100%;display:block;touch-action:none}
+    .compare-top{margin-block:22px 14px;flex-wrap:wrap}
+    @media(max-width:720px){.comparison{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="row compare-top"><h1>音樂盒外觀比對</h1><div class="pair"><button id="pose" class="button">切換到開蓋</button><a href="./" class="button primary">回音樂盒</a></div></header>
+    <div class="comparison">
+      <figure class="card"><figcaption>原始外觀圖</figcaption><img id="reference" src="./assets/reference-closed.png" alt="原始合蓋外觀設定"></figure>
+      <figure class="card"><figcaption id="caption">瀏覽器即時 3D</figcaption><div id="actual" aria-label="實作模型"></div></figure>
+    </div>
+    <p id="qa" class="message" role="status">正在載入模型</p>
+    <section aria-label="本體改版重點">
+      <h2>本體配合檢查</h2>
+      <p>楓木前飾板嵌入殼體，音孔網罩退到飾板後。上蓋與殼口採同一輪廓，閉合名目留縫 0.70 mm，內藏鉸鏈的讓位留在機殼左端。這些是數位模型的尺寸，不是實體製程公差。</p>
+      <ul>
+        <li><strong>前飾板／網罩：</strong>保留原圖的淺木面、細雷雕線和橫向出音孔，木片不再凸出側壁，蜂巢網留在後方。</li>
+        <li><strong>透明上蓋／殼體：</strong>合蓋沿同一輪廓落座。左端預留鉸臂行程，合起時由兩個隨蓋的小蓋片遮住。</li>
+        <li><strong>滾筒／軸座／梳片：</strong>整組後移 10 mm 讓開斜蓋，不變更三者相對位置；右側按壓機構保留。</li>
+      </ul>
+      <p>原圖和模型還有材質和開蓋輪廓差異。這次保留可開合的單片蓋，不把兩張概念圖的透視差異當成製造尺寸。</p>
+    </section>
+  </main>
+  <script type="module" src="/src/compare.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f4f0">
+  <meta name="description" content="匯入音樂、選取片段、試聽音樂盒並製作滾筒。">
+  <title>製作滾筒｜音樂盒工坊</title>
+</head>
+<body class="editor-page">
+  <header class="header"><div class="shell top">
+    <a href="./" class="brand"><span class="mark" aria-hidden="true">▏▏▏▏</span>音樂盒工坊</a>
+    <nav aria-label="工作頁"><a href="./" id="nav-home">音樂盒</a><a href="./editor.html" aria-current="page">製作滾筒</a></nav>
+  </div></header>
+  <main class="shell">
+    <section class="workspace" id="editor">
+      <div class="editor-left">
+      <section class="card pad-sm clip-editor" id="clip-editor" hidden aria-labelledby="clip-heading">
+        <div class="row"><h1 id="clip-heading">選擇要轉的片段</h1><span class="muted small" id="clip-duration"></span></div>
+        <p class="clip-filename" id="clip-filename"></p>
+        <svg id="clip-wave" class="clip-wave" viewBox="0 0 720 90" preserveAspectRatio="none" aria-hidden="true">
+          <rect id="clip-band" y="0" height="90" /><path id="clip-peaks" /><line id="clip-head" y1="0" y2="90" visibility="hidden" />
+          <line id="clip-a" y1="0" y2="90" /><line id="clip-b" y1="0" y2="90" />
+        </svg>
+        <p class="muted small">拖兩端調長短、拖色塊移動整段，也能輸入秒數。</p>
+        <div class="clip-times">
+          <label>開始（秒）<input id="clip-start" type="number" min="0" step=".01"></label>
+          <label>結束（秒）<input id="clip-end" type="number" min="0" step=".01"></label>
+          <span class="muted" id="clip-length"></span>
+        </div>
+        <div class="clip-actions">
+          <button id="clip-listen" class="button" type="button" aria-pressed="false">循環聽原曲片段</button>
+          <button id="clip-detect" class="button" type="button">自動推薦副歌</button>
+          <button id="clip-export" class="text-button" type="button">下載選段 MP3</button>
+        </div>
+        <div id="clip-candidates" class="clip-actions" aria-label="副歌候選段落"></div>
+        <p class="message" id="clip-status" role="status"></p>
+        <div class="clip-actions">
+          <label class="check"><input id="clip-vocals" type="checkbox" checked>先分離人聲（歌曲有人唱）</label>
+          <label class="check"><input id="clip-melody" type="checkbox" checked>優先保留主旋律</label>
+          <button id="clip-convert" class="button primary" type="button">轉成音樂盒</button>
+          <button id="clip-cancel" class="text-button" type="button" hidden>取消轉換</button>
+        </div>
+        <p class="muted small" id="clip-model-hint">人聲模式適合 60 秒內的片段。首次約下載 166 MB 模型，處理在本機，可取消。</p>
+        <div class="clip-actions">
+          <button id="clip-vocal-listen" class="button" type="button" aria-pressed="false" disabled>聽分離人聲</button>
+          <button id="clip-backing-listen" class="button" type="button" aria-pressed="false" disabled>聽去人聲伴奏</button>
+          <button id="clip-raw-listen" class="button" type="button" aria-pressed="false" disabled>聽原調旋律（保留節奏）</button>
+          <button id="clip-raw-export" class="button" type="button" disabled>下載原速原調 MP3</button>
+          <label class="clip-rate">試聽速度
+            <select id="clip-preview-rate" aria-label="試聽速度（不改釘位）">
+              <option value="1">100% 原速</option><option value=".9">90%</option>
+              <option value=".8">80%</option><option value=".7">70%</option>
+              <option value=".6">60%</option>
+            </select>
+          </label>
+          <button id="clip-box-listen" class="button" type="button" aria-pressed="false" disabled>試聽 18 齒音樂盒</button>
+        </div>
+        <p class="muted small" id="clip-result"></p>
+        <p class="muted small">選段、辨音與試聽都在瀏覽器完成，不上傳檔案。可從本機檔案或分頁錄音選段，不能直接貼影片網址取音。人聲分離使用 <a href="https://huggingface.co/StemSplitio/htdemucs-ft-vocals-onnx">HT-Demucs FT（MIT）</a>。MP3 編碼採用 <a href="https://lame.sourceforge.io/">LAME</a>（<a href="https://github.com/shijinyu/lamejs">lamejs 原始碼</a>）。</p>
+      </section>
+
+        <div class="card editor-view"><div class="row pad-sm"><h1>虛擬滾筒</h1><span class="muted">Ø30 × 60 mm</span></div><div id="drum-view" class="drum-view"></div></div>
+        <div class="card pad-sm"><div class="row"><h2>滾筒展開圖</h2><span id="period-text" class="muted"></span></div>
+          <div class="pin-scroll"><canvas id="angle-map" aria-label="音齒與角度展開圖"></canvas></div>
+          <p class="muted small">依齒位列出圓周角度 · 點選釘位可修正</p>
+        </div>
+        <div class="card pad-sm"><div class="row"><h2>音符清單</h2><span id="note-count" class="muted"></span></div>
+          <div class="score-scroll"><table><thead><tr><th>起音</th><th>音高</th><th>齒位</th><th>角度</th></tr></thead><tbody id="score"></tbody></table></div>
+        </div>
+      </div>
+      <aside class="editor-right">
+        <div class="card pad-sm">
+          <h2>匯入曲譜</h2>
+          <div class="pair"><button id="choose-midi" class="button">MIDI</button><button id="choose-audio" class="button">音檔／影片</button></div>
+          <input id="midi-file" type="file" accept=".mid,.midi,audio/midi" hidden>
+          <input id="audio-file" type="file" accept="audio/*,video/mp4,video/webm,.wav,.mp3,.m4a,.ogg,.flac,.mp4,.webm" hidden>
+          <div class="pair"><button id="example-midi" class="text-button">MIDI 示範</button><button id="example-audio" class="text-button">音檔示範</button></div>
+          <div class="tab-capture">
+            <button id="tab-record" class="button full" type="button">錄製分頁音訊</button>
+            <p id="tab-help" class="muted small">在 Chrome 或 Edge 選影片分頁，開啟「分享分頁音訊」。只錄你有權使用的內容；不存畫面、不開麥克風、不上傳。</p>
+            <div class="row tab-record-state" id="tab-recording" hidden>
+              <strong>正在錄音</strong><output id="tab-elapsed">00:00</output>
+            </div>
+            <p class="message" id="tab-status" role="status"></p>
+            <button id="tab-backup" class="text-button" type="button" hidden>下載原始錄音</button>
+          </div>
+          <label>滾筒名稱<input id="title" maxlength="48" value="窗邊微光"></label>
+          <p id="import-message" class="message" role="status"></p>
+        </div>
+        <div class="card pad-sm">
+          <h2>機芯與編曲</h2>
+          <p class="muted">18 齒 · C 大調</p>
+          <div class="pair fields">
+            <label>每圈秒數<input id="turn" type="number" min="4" max="240" step=".1" value="24"></label>
+            <label>移調（半音）<input id="transpose" type="number" min="-36" max="36" step="1" value="0"></label>
+            <label>整體速度（等比例）<input id="speed" type="number" min=".15" max="8" step=".05" value="1"></label>
+            <label>和弦分解<select id="spread"><option value="0">同時</option><option value=".04">40 ms</option><option value=".08">80 ms</option><option value=".14">140 ms</option></select></label>
+          </div>
+          <label class="check"><input id="fold" type="checkbox">音域外的音換到可用八度</label>
+        </div>
+        <div class="card pad-sm">
+          <div class="row"><h2>選取音符</h2><button class="text-button" id="add-note">新增</button></div>
+          <p id="note-summary" class="muted small">從滾筒、展開圖或清單選取音符。</p>
+          <div id="note-fields" class="pair fields" hidden><label>原始音高<select id="note-pitch"></select></label><label>起音（秒）<input id="note-time" type="number" min="0" step=".01"></label></div>
+          <button id="delete-note" class="text-button" hidden>刪除此音符</button>
+        </div>
+        <div class="card pad-sm">
+          <h2>釘位檢查</h2><p id="check-summary" class="small" role="status"></p><ul id="issues"></ul>
+          <button id="send" class="button primary full">送到音樂盒</button><button id="export" class="text-button">下載釘位資料</button>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#121c25">
+<meta name="description" content="V1.C 音樂盒本體，含修正版殼體和傳動、3D 爆炸圖、手動與自動上弦、換曲和製作滾筒。">
+<title>音樂盒工坊｜V1.C 整機</title>
+<script>if(location.hash==='#editor') location.replace('./editor.html');</script>
+</head>
+<body>
+<header><div class="wrap nav"><a href="./">▏▏▏ 音樂盒工坊</a><nav aria-label="工作頁"><a href="./" aria-current="page">音樂盒</a><a id="finish-link" href="./?edition=standard">原標準版</a><a href="./editor.html">製作滾筒</a><a href="./compare.html">原始設計</a></nav></div></header>
+<main class="wrap">
+<div class="intro"><div class="eyebrow" id="edition-label">V1.C · 整機整合版</div><h1>音樂盒工坊</h1><p id="edition-intro">從修正後的殼體、內藏鉸鏈，到按壓上弦、滾筒撥動音梳。先看整機，再拆開檢查零件。</p></div>
+<div class="layout">
+<section class="viewport" aria-label="互動 3D 音樂盒">
+<div id="stage"><img id="poster" src="./assets/v1c-body.webp" alt="不含底座的 V1.C 音樂盒本體，3D 載入後可操作"></div>
+<div class="stage-head"><span id="load" role="status">模型載入中</span><button id="recenter" type="button">重設視角</button></div>
+<button id="section-grip" type="button" title="拖動剖面線" aria-label="拖動剖面線，亦可用方向鍵移動" hidden><span aria-hidden="true">↔</span></button>
+<div id="viewButtons" class="views" role="group" aria-label="檢視模式">
+<button type="button" data-view="body" aria-pressed="true">整機</button><button type="button" data-view="explode" aria-pressed="false">爆炸圖</button><button type="button" data-view="section" aria-pressed="false">整機剖面</button><button type="button" data-view="press" aria-pressed="false">壓板</button><button type="button" data-view="front" aria-pressed="false">前出音孔</button><button type="button" data-view="drive" aria-pressed="false">上弦齒輪</button><button type="button" data-view="comb" aria-pressed="false">音梳特寫</button>
+</div>
+</section>
+<aside class="panel">
+<section id="section-controls" aria-label="整機剖面控制" hidden>
+<div class="eyebrow">整機剖面</div>
+<div class="cut-axes" role="group" aria-label="剖切方向"><button type="button" data-cut-axis="z" aria-pressed="true">前後</button><button type="button" data-cut-axis="x" aria-pressed="false">左右</button><button type="button" data-cut-axis="y" aria-pressed="false">上下</button></div>
+<div class="trace"><label for="section-plane">剖面位置</label><output id="section-pos" for="section-plane">52.0 mm</output></div>
+<input id="section-plane" type="range" min="0" max="1000" value="500">
+<div class="pair"><button id="section-flip" type="button">反轉剖向</button><button id="section-reset" type="button">回正中央</button></div>
+<p class="part-tip">拖動藍框的把手或滑桿移動剖面。拖空白處旋轉，橘色斜紋處是剖到的材料。</p>
+</section>
+<div class="eyebrow">播放與傳動</div>
+<div class="drum-controls"><label for="song">目前滾筒</label><select id="song" disabled></select>
+<div class="pair"><button id="lid" type="button" disabled>開蓋</button><button id="install" type="button" disabled>更換滾筒</button></div>
+<p id="song-status" class="song-status" role="status"></p></div>
+<p class="readout" id="stageName">等待上弦</p><p id="hint" role="status" aria-live="polite">按下綠色壓板，再鬆手。長按可停在下壓位置。</p>
+<div class="charge-readout"><label for="chargeLevel">示範發條</label><output id="chargeText">0 / 14 下</output></div>
+<progress id="chargeLevel" max="14" value="0"></progress>
+<div class="keyActions">
+<button id="auto" class="auto" disabled>自動上弦並播放</button>
+<button id="push" class="wind" disabled>按壓上弦</button>
+<button id="run" disabled>開始播放</button>
+<button id="reset" disabled>模擬歸零</button>
+</div>
+<label class="audio"><input type="checkbox" id="sound" checked> 合成撥音</label>
+<div id="explode-controls" hidden><div class="trace"><label for="explode">分解距離</label><output id="explode-read">100%</output></div><input id="explode" type="range" min="0" max="100" value="100"><p class="part-tip">拖零件移動 · Shift＋拖拉調前後 · 拖空白處旋轉</p><div class="part-drag"><output id="part-status" aria-live="polite">未選取零件</output><button id="restore-parts" type="button" disabled>還原零件</button></div></div>
+<details class="metrics"><summary>逐格檢視與角度讀數</summary><div class="trace"><label for="frame">逐格檢視</label><output id="read">1.0 / 110</output></div>
+<input id="frame" aria-label="機構時間軸位置" type="range" min="1" max="110" step=".1" value="1" disabled>
+<dl><div><dt>上弦小齒輪</dt><dd id="windDeg">0.00°</dd></div><div><dt>發條外鼓大齒輪</dt><dd id="barrelDeg">0.00°</dd></div><div><dt>滾筒角度</dt><dd id="deg">0.00°</dd></div><div><dt>受壓梳齒</dt><dd id="teeth">無</dd></div></dl></details>
+</aside>
+</div>
+<section class="review" aria-labelledby="review-title">
+<div class="eyebrow">零件審查</div><h2 id="review-title">修正版殼體 × 新版傳動</h2>
+<div class="review-grid">
+<article><h3>殼體與鉸鏈</h3><p>木飾板嵌入殼體，左端背壁連續，只保留中央出音孔。兩組左側鉸鏈收進殼內，上蓋沿著原輪廓閉合，掀蓋位收進邊框下緣；前後出音網從殼內嵌裝，金屬網片的外圈由塑膠熱鉚柱固定，飾板只負責外觀。底部只保留四顆矽膠防滑墊。</p></article>
+<article><h3>上弦與止回</h3><p>按壓板帶動搖臂、叉槽和齒條，再由小齒輪與棘爪上弦。齒條導軌與支座固定在機芯托盤；壓板回彈時止回爪保住發條，滾筒不跟著轉。</p></article>
+<article><h3>放行與撥音</h3><p>模擬開始播放時，殼內連桿沿滑座移動 2.4 mm，解除止擋後，發條外鼓帶動滾筒與調速齒輪。不同滾筒有不同的針位與起音，青色標出被頂開的音梳。</p></article>
+</div><p id="standard-assembly" class="limits"><strong>裝配順序：</strong>空殼先放入前後出音網並固定，木飾板從外側貼合，四顆腳墊貼入底部盲槽。空殼裝網路徑已檢查；既有一體式機芯托盤直落會碰中間隔壁，尚未驗證整機裝配路線。</p><p id="handmade-assembly" class="limits" hidden><strong>後裝框蓋：</strong>空殼先固定出音網。框蓋未裝時，傳動托盤與壓板模組從上方落位；完成功能檢查後，再用兩顆可拆固定件裝上框蓋。框蓋不作機芯承載件。新版取消整片塑膠底板；音梳與滾筒兩側軸承分別鎖到殼底的一體螺絲柱，薄肋支撐音梳壓條。實物組裝、公差與長期耐久待驗證。</p><p class="limits">爆炸圖只用於看清裝配層次，不是拆裝路徑。示範滿弦為 14 下、滾筒轉 378°；音色是合成的，尚未用實物驗證發條扭矩、調速、裝配公差或音量。</p>
+</section>
+</main>
+<script type="module" src="./src/mechanism.js"></script>
+</body></html>

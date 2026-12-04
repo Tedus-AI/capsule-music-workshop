@@ -1,0 +1,20 @@
+{
+  "name": "capsule-music-workshop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@breezystack/lamejs": "1.2.7",
+    "@spotify/basic-pitch": "1.0.1",
+    "@tonejs/midi": "2.0.28",
+    "onnxruntime-web": "1.29.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "7.3.8"
+  }
+}
